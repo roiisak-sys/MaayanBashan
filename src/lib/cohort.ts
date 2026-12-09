@@ -1,34 +1,44 @@
-// The live cohort's dates, read from the CRM (Airtable) while the site builds.
+// The live cohort's meeting dates, read from the CRM while the site builds.
+//
+// The dates are the ones in the admin's "מפגשים" editor — one record per
+// meeting in the unified Tal Bashan CRM, linked to the cohort. That editor is
+// where the schedule is actually maintained, gaps included: the advanced course
+// skips Purim week, which no weekly rule would produce.
 //
 // Why at build time rather than in the browser: this page is indexed, and its
 // Course/CourseInstance structured data carries the start date. Dates fetched
 // after load would reach neither a crawler nor the HTML a share preview reads,
-// so they are baked in instead. The trade-off is that changing a date in the
+// so they are baked in instead. The trade-off is that changing a meeting in the
 // CRM shows up on the next deploy, not instantly — see docs/COHORT-DATES.md.
 //
-// Nothing here is allowed to break a deploy. A missing token, a CRM outage or a
-// schedule string that cannot be parsed all return null, and the page falls
-// back to the dates in the CMS frontmatter.
+// Nothing here is allowed to break a deploy. A missing token, an outage or a
+// cohort with no meetings on it all return null, and the page falls back to the
+// dates in the CMS frontmatter.
 
-import { parseSchedule, sortSessions, type ParsedSchedule } from './cycle';
+import { sortSessions } from './cycle';
 
-/** Table "קורסים" in the Maayan Bashan CRM. */
-const COURSES_TABLE = 'tblRs8YPVIGTTfbgj';
+/** Unified Tal Bashan CRM — the base the Maayan cohorts were migrated into. */
+const BASE_ID = 'appnKmW94PJcSJX6M';
+
+const TABLE = {
+  /** "מחזורים" — one record per cohort. */
+  cycles: 'tblsfqLUogFt3AZ5C',
+  /** "מפגשים" — one record per meeting. */
+  meetings: 'tblPe5fVi8elvqSnp',
+};
 
 // Field IDs rather than names: the columns are Hebrew, and renaming one in the
 // Airtable UI must not silently empty the schedule on the live site.
 const FIELD = {
-  /** "תאריך התחלה" — anchors the years the schedule string leaves out. */
-  startDate: 'fldlmDDNAYHqN2sMs',
-  /** "מועדי המפגשים" — one line, exactly as it is sent to participants. */
-  schedule: 'fld5MzWPXqjktM3yR',
+  /** "שיעורים ותוכן" on a cohort — its meetings, as linked record IDs. */
+  cycleMeetings: 'fldLN6gRts22vGGc8',
+  /** "תאריך שיעור" on a meeting. */
+  meetingDate: 'fldd5LEMschcNqRe0',
 };
 
 export interface Cohort {
   /** Chronological meeting dates. Never empty: null is returned instead. */
   sessions: Date[];
-  /** The weekday prefix as typed in the CRM, when it carried one. */
-  label?: string;
 }
 
 interface FetchOptions {
@@ -39,57 +49,95 @@ interface FetchOptions {
 const nodeEnv = (): Record<string, string | undefined> =>
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 
+interface AirtableRecord {
+  id: string;
+  fields?: Record<string, unknown>;
+}
+
 /**
  * Read one cohort's meeting dates from the CRM.
  *
- * Returns null whenever the dates cannot be established with confidence, which
- * the caller must treat as "use the CMS dates" rather than "no dates".
+ * `cycleRecordId` is a record in "מחזורים". Its meetings are followed by link
+ * rather than queried by name, because a cohort's name is editable and goes
+ * stale — this one still reads "ינואר 2027" for a cohort that starts in
+ * February.
+ *
+ * Returns null whenever the dates cannot be established, which the caller must
+ * treat as "use the CMS dates" rather than "no dates".
  */
 export async function fetchCohort(
-  recordId: string,
+  cycleRecordId: string,
   { env = nodeEnv(), fetchImpl = fetch }: FetchOptions = {}
 ): Promise<Cohort | null> {
   const token = env.AIRTABLE_PAT || env.AIRTABLE_TOKEN;
-  const baseId = env.AIRTABLE_BASE_ID || 'appiziy69WzC5SqDK';
 
   if (!token) {
     // Expected during local development; the CMS dates stand in.
-    console.warn(`[cohort] AIRTABLE_PAT is not set — falling back to the CMS dates for ${recordId}`);
+    console.warn(`[cohort] AIRTABLE_PAT is not set — falling back to the CMS dates for ${cycleRecordId}`);
     return null;
   }
 
-  const url = `https://api.airtable.com/v0/${baseId}/${COURSES_TABLE}/${recordId}?returnFieldsByFieldId=true`;
-
-  let payload: { fields?: Record<string, unknown> };
-  try {
-    const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (!response.ok) {
-      console.warn(`[cohort] Airtable responded ${response.status} for ${recordId} — falling back to the CMS dates`);
+  const get = async (path: string): Promise<unknown | null> => {
+    try {
+      const response = await fetchImpl(`https://api.airtable.com/v0/${BASE_ID}/${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        console.warn(`[cohort] Airtable responded ${response.status} for ${path}`);
+        return null;
+      }
+      return await response.json();
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      console.warn(`[cohort] Airtable request failed for ${path} (${message})`);
       return null;
     }
-    payload = await response.json();
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause);
-    console.warn(`[cohort] Airtable request failed for ${recordId} (${message}) — falling back to the CMS dates`);
+  };
+
+  const cycle = (await get(`${TABLE.cycles}/${cycleRecordId}?returnFieldsByFieldId=true`)) as AirtableRecord | null;
+  if (!cycle) {
+    console.warn(`[cohort] could not read cohort ${cycleRecordId} — falling back to the CMS dates`);
     return null;
   }
 
-  const fields = payload.fields ?? {};
-  const rawStart = fields[FIELD.startDate];
-  const rawSchedule = fields[FIELD.schedule];
+  const linked = cycle.fields?.[FIELD.cycleMeetings];
+  const meetingIds = Array.isArray(linked) ? linked.filter((id): id is string => typeof id === 'string') : [];
 
-  const anchor = typeof rawStart === 'string' ? new Date(`${rawStart}T00:00:00Z`) : null;
-  const parsed: ParsedSchedule = parseSchedule(
-    typeof rawSchedule === 'string' ? rawSchedule : null,
-    anchor && !Number.isNaN(anchor.valueOf()) ? anchor : null
-  );
+  if (!meetingIds.length) {
+    console.warn(`[cohort] cohort ${cycleRecordId} has no meetings on it — falling back to the CMS dates`);
+    return null;
+  }
 
-  if (!parsed.sessions.length) {
+  // Matching on RECORD_ID() is the only exact way to select linked records:
+  // ARRAYJOIN over a link field yields the linked records' display names, not
+  // their IDs. The IDs come from Airtable itself, so quoting them is safe.
+  const formula = `OR(${meetingIds.map((id) => `RECORD_ID()='${id}'`).join(',')})`;
+  const params = new URLSearchParams({ filterByFormula: formula, returnFieldsByFieldId: 'true' });
+  params.append('fields[]', FIELD.meetingDate);
+
+  const page = (await get(`${TABLE.meetings}?${params.toString()}`)) as { records?: AirtableRecord[] } | null;
+  if (!page?.records) {
+    console.warn(`[cohort] could not read the meetings of ${cycleRecordId} — falling back to the CMS dates`);
+    return null;
+  }
+
+  const sessions: Date[] = [];
+  for (const record of page.records) {
+    const raw = record.fields?.[FIELD.meetingDate];
+    // A meeting with no date yet is a half-filled row, not a schedule.
+    if (typeof raw !== 'string') continue;
+    // Bare YYYY-MM-DD, read as midnight UTC to match the CMS dates.
+    const date = new Date(`${raw}T00:00:00Z`);
+    if (!Number.isNaN(date.valueOf())) sessions.push(date);
+  }
+
+  if (sessions.length !== meetingIds.length) {
     console.warn(
-      `[cohort] "מועדי המפגשים" is empty or unparseable for ${recordId} (${JSON.stringify(rawSchedule)}) — falling back to the CMS dates`
+      `[cohort] ${cycleRecordId} has ${meetingIds.length} meetings but only ${sessions.length} usable dates — falling back to the CMS dates`
     );
     return null;
   }
 
-  return { sessions: sortSessions(parsed.sessions), label: parsed.label };
+  // Airtable returns the linked records in whatever order the query produced.
+  return { sessions: sortSessions(sessions) };
 }

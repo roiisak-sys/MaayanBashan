@@ -113,8 +113,9 @@ const courses = defineCollection({
     // at build time and wins, and these are what gets published if it cannot be
     // reached. Keep them in step with the CRM so the fallback is never wrong.
     sessions: z.array(z.coerce.date()).default([]),
-    // Record ID in the CRM's "קורסים" table. Set it and the cohort's dates come
-    // from "מועדי המפגשים" there on every build. See src/lib/cohort.ts.
+    // The cohort's record in the CRM's "מחזורים" table. Set it and the meeting
+    // dates come from the meetings linked to it on every build, gaps included.
+    // See src/lib/cohort.ts.
     crmRecordId: z.string().optional(),
   }),
 });
