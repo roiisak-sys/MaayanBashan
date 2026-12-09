@@ -108,7 +108,14 @@ const courses = defineCollection({
     // The cohort's meeting dates. Every date-dependent string on the course
     // pages — cycle label, schedule tickets, schema startDate — is derived from
     // these, so a new cohort only needs its dates changed. See src/lib/cycle.ts.
+    //
+    // Where `crmRecordId` is also set these act as the fallback: the CRM is read
+    // at build time and wins, and these are what gets published if it cannot be
+    // reached. Keep them in step with the CRM so the fallback is never wrong.
     sessions: z.array(z.coerce.date()).default([]),
+    // Record ID in the CRM's "קורסים" table. Set it and the cohort's dates come
+    // from "מועדי המפגשים" there on every build. See src/lib/cohort.ts.
+    crmRecordId: z.string().optional(),
   }),
 });
 

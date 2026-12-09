@@ -1,13 +1,35 @@
 ---
+import { getEntry } from 'astro:content';
 import Footer from '../components/Footer.astro';
 import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import Attribution from '../components/Attribution.astro';
+import { fetchCohort } from '../lib/cohort';
+import { sortSessions, shortDate, shortDateWithYear, isoDate, cycleLabel, heWeekday, weekdayLabel } from '../lib/cycle';
 import '../styles/global.css';
 
 const PAYMENT_URL = 'https://secure.cardcom.solutions/EA/EA5/VEmNO09CUOPMpERwwew/PaymentSP';
 
-const dates = ['6.1', '13.1', '20.1', '27.1', '3.2', '10.2'];
+// The cohort's dates come from "מועדי המפגשים" on the course's record in the
+// CRM, read while the site builds. The dates in the CMS frontmatter are the
+// fallback for a build that cannot reach Airtable, so they are kept in step
+// with it. Everything below that names a month, a weekday or a date is derived
+// from whichever of the two was used — opening the next cohort is a CRM edit.
+const course = await getEntry('courses', 'body-language-advanced-course');
+const cohort = course?.data.crmRecordId ? await fetchCohort(course.data.crmRecordId) : null;
+const sessions = cohort?.sessions ?? sortSessions(course?.data.sessions ?? []);
+const firstSession = sessions[0];
+
+// Which of the two the build actually used. Emitted as an HTML comment below
+// so the live page says where its dates came from: the CMS fallback renders
+// identical dates while it is in step with the CRM, which would otherwise hide
+// a broken token or a renamed column until a date changed and nothing moved.
+const dateSource = cohort ? 'crm' : 'cms';
+
+const dates = sessions.map(shortDate);
+const label = cycleLabel(sessions);
+const weekdays = weekdayLabel(sessions);
+const startsOn = firstSession ? shortDateWithYear(firstSession) : '';
 
 const modules = [
   {
@@ -90,7 +112,7 @@ const faqs = [
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="קורס שפת גוף למתקדמים | מעיין בשן" />
-    <meta property="og:description" content='קורס המשך בלעדי לבוגרי "ניתוח גוף פתוח" - 6 מפגשים, ינואר-פברואר 2027, הרצליה' />
+    <meta property="og:description" content={`קורס המשך בלעדי לבוגרי "ניתוח גוף פתוח" - 6 מפגשים, ${label}, הרצליה`} />
     <meta property="og:url" content="https://maayanbashan.co.il/body-language-advanced-course/" />
     <meta property="og:image" content="https://maayanbashan.co.il/images/maayan-hero.jpg" />
     <meta property="og:locale" content="he_IL" />
@@ -138,7 +160,7 @@ const faqs = [
           '@type': 'CourseInstance',
           courseMode: 'Onsite',
           location: { '@type': 'Place', name: 'אשכול פיס, הרצליה' },
-          startDate: '2027-01-06',
+          ...(firstSession ? { startDate: isoDate(firstSession) } : {}),
         },
       },
       {
@@ -164,6 +186,7 @@ const faqs = [
     <MetaPixel />
   </head>
   <body>
+    <Fragment set:html={`<!-- cohort dates: ${dateSource} -->`} />
     <Attribution />
     <nav class="ac-nav">
       <a href="/" class="ac-logo"><img src="/images/logo-white.png" alt="מעיין בשן - לוגו" /></a>
@@ -173,7 +196,7 @@ const faqs = [
     <!-- TOP STRIP -->
     <div class="ac-top-strip">
       <div class="ac-badge">🎓 רק לבוגרים שלנו</div>
-      <div class="ac-eyebrow-pill">✦ קורס מתקדמים בשפת גוף · ינואר 2027</div>
+      <div class="ac-eyebrow-pill">✦ קורס מתקדמים בשפת גוף · {label}</div>
     </div>
 
     <!-- PRACTICE EMPHASIS -->
@@ -256,7 +279,7 @@ const faqs = [
           <div class="ac-price-tag">
             <span class="ac-price-old">4,400 ₪</span>
             <strong>3,800 ₪ בלבד</strong>
-            <span>מתחילים 6.1.27 · אשכול פיס, הרצליה</span>
+            <span>מתחילים {startsOn} · אשכול פיס, הרצליה</span>
           </div>
         </div>
       </div>
@@ -315,12 +338,12 @@ const faqs = [
       <div class="ac-inner">
         <div class="ac-eyebrow">לוח זמנים</div>
         <h2>6 <em class="ac-marker-soft">מפגשי עומק</em></h2>
-        <p class="ac-section-desc">ימי רביעי · 17:00–21:00 · אשכול פיס, הרצליה · ינואר–פברואר 2027</p>
+        <p class="ac-section-desc">{[weekdays, '17:00–21:00', 'אשכול פיס, הרצליה', label].filter(Boolean).join(' · ')}</p>
         <div class="ac-tickets">
-          {dates.map((d, i) => (
+          {sessions.map((session, i) => (
             <div class="ac-ticket">
-              <span class="ac-ticket-day">רביעי</span>
-              <span class="ac-ticket-date">{d}</span>
+              <span class="ac-ticket-day">{heWeekday(session)}</span>
+              <span class="ac-ticket-date">{dates[i]}</span>
               <span class="ac-ticket-num">מפגש {i + 1}</span>
             </div>
           ))}
@@ -471,7 +494,7 @@ const faqs = [
     </section>
 
     <Footer />
-    <FloatingWhatsApp message="היי מעיין, אני בוגר/ת הקורס הבסיסי ומעוניין/ת בקורס המתקדמים (ינואר 2027) ואשמח לפרטים נוספים" />
+    <FloatingWhatsApp message={`היי מעיין, אני בוגר/ת הקורס הבסיסי ומעוניין/ת בקורס המתקדמים (${label}) ואשמח לפרטים נוספים`} />
 
     <script is:inline>
       const form = document.querySelector('form[name="advanced-course-registration"]');
