@@ -97,14 +97,14 @@ const schema = {
       </section>
     )}
 
-    <aside class="guide-cta">
-      <h2>לתרגל את זה באמת</h2>
+    <section class="guide-cta" aria-labelledby="guide-cta-title">
+      <h2 id="guide-cta-title">לתרגל את זה באמת</h2>
       <p>
         קריאה של אנשים בזמן אמת נרכשת בתרגול מונחה, לא בקריאה. בקורס
         "ניתוח גוף פתוח" מתרגלים מול שחקן, עם הדגמות וניתוחי וידאו בכל מפגש.
       </p>
       <a href="/body-language-course/" class="guide-cta-btn">לפרטי קורס שפת גוף ←</a>
-    </aside>
+    </section>
   </article>
 </BaseLayout>
 
@@ -120,9 +120,9 @@ const schema = {
     color: var(--ink-dim);
     margin-bottom: 2rem;
   }
-  .guide-crumbs a { color: var(--gold); text-decoration: none; }
-  .guide-crumbs a:hover { text-decoration: underline; }
-  .guide-crumbs span { opacity: 0.55; }
+  .guide-crumbs a { color: var(--gold); text-decoration: underline; }
+  .guide-crumbs a:hover { color: var(--gold-soft); }
+  .guide-crumbs span { opacity: 0.8; }
 
   .guide-head { margin-bottom: 2.5rem; }
   .guide-head .eyebrow {

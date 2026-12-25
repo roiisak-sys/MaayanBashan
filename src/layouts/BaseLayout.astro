@@ -166,8 +166,9 @@ import Attribution from '../components/Attribution.astro';
     <slot name="head" />
   </head>
   <body data-theme={bgVariant}>
+    <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
     <Nav />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer />

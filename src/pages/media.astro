@@ -115,7 +115,7 @@ const sections = [
         <div class="media-grid">
           {section.items.map((item) => (
             <a class="media-card" href={item.data.url} target="_blank" rel="noopener">
-              {cardImage(item) && <img src={cardImage(item)} alt={item.data.title} loading="lazy" />}
+              {cardImage(item) && <img src={cardImage(item)} alt="" loading="lazy" />}
               <h3>{item.data.title}</h3>
               {item.data.description && <p>{item.data.description}</p>}
             </a>

@@ -187,11 +187,13 @@ const faqs = [
   </head>
   <body>
     <Fragment set:html={`<!-- cohort dates: ${dateSource} -->`} />
+    <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
     <Attribution />
     <nav class="ac-nav">
       <a href="/" class="ac-logo"><img src="/images/logo-white.png" alt="מעיין בשן - לוגו" /></a>
       <a href="#register" class="ac-nav-cta">הרשמה לקורס</a>
     </nav>
+    <main id="main">
 
     <!-- TOP STRIP -->
     <div class="ac-top-strip">
@@ -351,15 +353,15 @@ const faqs = [
         <div class="ac-meta-grid">
           <div class="ac-meta-item">
             <span class="ac-emoji">🕘</span>
-            <div><h4>שעות</h4><p>17:00 עד 21:00 בכל מפגש</p></div>
+            <div><h3>שעות</h3><p>17:00 עד 21:00 בכל מפגש</p></div>
           </div>
           <div class="ac-meta-item">
             <span class="ac-emoji">📍</span>
-            <div><h4>מיקום</h4><p>אשכול פיס, הרצליה</p></div>
+            <div><h3>מיקום</h3><p>אשכול פיס, הרצליה</p></div>
           </div>
           <div class="ac-meta-item">
             <span class="ac-emoji">🎓</span>
-            <div><h4>קהל יעד</h4><p>רק לבוגרי הקורס הבסיסי · <strong class="ac-marker-soft">עד 40 משתתפים בלבד!</strong></p></div>
+            <div><h3>קהל יעד</h3><p>רק לבוגרי הקורס הבסיסי · <strong class="ac-marker-soft">עד 40 משתתפים בלבד!</strong></p></div>
           </div>
         </div>
         <p class="ac-schedule-note">מספר המקומות מוגבל בכוונה - כדי לאפשר תרגול משמעותי לכל משתתף.</p>
@@ -445,7 +447,7 @@ const faqs = [
               <p>{f.a}</p>
               {f.extra && (
                 <div class="ac-faq-addendum">
-                  <h4>{f.extra.title}</h4>
+                  <h3>{f.extra.title}</h3>
                   <p>{f.extra.intro}</p>
                   <ul class="ac-faq-contacts">
                     {f.extra.contacts.map((c) => <li>{c}</li>)}
@@ -493,6 +495,7 @@ const faqs = [
       </div>
     </section>
 
+    </main>
     <Footer />
     <FloatingWhatsApp message={`היי מעיין, אני בוגר/ת הקורס הבסיסי ומעוניין/ת בקורס המתקדמים (${label}) ואשמח לפרטים נוספים`} />
 
@@ -998,7 +1001,7 @@ const faqs = [
 
   .ac-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; font-family: var(--ac-font-body); }
   .ac-meta-item { display: flex; gap: 0.65rem; align-items: flex-start; }
-  .ac-meta-item h4 { font-family: var(--ac-font-label); margin: 0 0 0.15rem; color: var(--ac-ink); }
+  .ac-meta-item h3 { font-family: var(--ac-font-label); margin: 0 0 0.15rem; color: var(--ac-ink); }
   .ac-meta-item p { margin: 0; font-size: 0.95rem; color: var(--ac-ink-dim); }
   .ac-emoji { font-size: 1.3rem; }
   .ac-schedule-note {
@@ -1145,7 +1148,7 @@ const faqs = [
     border-radius: 4px;
     font-family: var(--ac-font-body);
   }
-  .ac-faq-addendum h4 {
+  .ac-faq-addendum h3 {
     font-family: var(--ac-font-label);
     font-weight: 700;
     color: var(--ac-gold);

@@ -109,6 +109,7 @@ const schema = {
     </div>
     {org?.data.benefits && (
       <div class="benefits-grid">
+        <h2 class="sr-only">מה הארגון מרוויח מההרצאה</h2>
         {org.data.benefits.map((b) => (
           <div class="benefit-card">
             <span class="check" aria-hidden="true">✓</span>

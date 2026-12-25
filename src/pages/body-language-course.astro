@@ -165,11 +165,13 @@ const faqs = [
     <MetaPixel />
   </head>
   <body>
+    <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
     <Attribution />
     <nav class="lp-nav">
       <a href="/" class="lp-logo"><img src="/images/logo-white.png" alt="מעיין בשן - לוגו" /></a>
       <a href="#register" class="lp-nav-cta">הרשמה לקורס</a>
     </nav>
+    <main id="main">
 
     <!-- HERO — dark, atmospheric -->
     <section class="lp-hero">
@@ -307,15 +309,15 @@ const faqs = [
         <div class="lp-meta-grid">
           <div class="lp-meta-item">
             <span class="lp-emoji">🕘</span>
-            <div><h4>שעות</h4><p>9:00 עד 14:00 בכל מפגש</p></div>
+            <div><h3>שעות</h3><p>9:00 עד 14:00 בכל מפגש</p></div>
           </div>
           <div class="lp-meta-item">
             <span class="lp-emoji">📍</span>
-            <div><h4>מיקום</h4><p>הרצליה — חניה חינם, מרחב נעים ומרווח</p></div>
+            <div><h3>מיקום</h3><p>הרצליה — חניה חינם, מרחב נעים ומרווח</p></div>
           </div>
           <div class="lp-meta-item lp-meta-urgent">
             <span class="lp-urgency-dot" aria-hidden="true"></span>
-            <div><h4>מספר המקומות מוגבל</h4><p>ההרשמה נסגרת כשהמקומות נגמרים</p></div>
+            <div><h3>מספר המקומות מוגבל</h3><p>ההרשמה נסגרת כשהמקומות נגמרים</p></div>
           </div>
         </div>
       </div>
@@ -377,7 +379,7 @@ const faqs = [
               <p>{f.a}</p>
               {f.extra && (
                 <div class="lp-faq-addendum">
-                  <h4>{f.extra.title}</h4>
+                  <h3>{f.extra.title}</h3>
                   <p>{f.extra.intro}</p>
                   <ul class="lp-faq-contacts">
                     {f.extra.contacts.map((c) => <li>{c}</li>)}
@@ -443,6 +445,7 @@ const faqs = [
       </div>
     </section>
 
+    </main>
     <Footer />
     <FloatingWhatsApp message={`היי מעיין, אני מתעניין/ת בקורס 'ניתוח גוף פתוח' (${label}) ואשמח לפרטים נוספים`} />
 
@@ -800,10 +803,10 @@ const faqs = [
 
   .lp-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
   .lp-meta-item { display: flex; gap: 0.65rem; align-items: flex-start; }
-  .lp-meta-item h4 { margin: 0 0 0.15rem; color: var(--lp-ink); font-size: 1rem; }
+  .lp-meta-item h3 { margin: 0 0 0.15rem; color: var(--lp-ink); font-size: 1rem; }
   .lp-meta-item p { margin: 0; font-size: 0.93rem; line-height: 1.6; color: var(--lp-ink-dim); }
   .lp-emoji { font-size: 1.3rem; }
-  .lp-meta-urgent h4 { color: var(--lp-gold-soft); }
+  .lp-meta-urgent h3 { color: var(--lp-gold-soft); }
 
   /* ===== price ===== */
   .lp-price-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: start; }
@@ -877,7 +880,7 @@ const faqs = [
     margin: 0.25rem 0 1.25rem; padding: 1.5rem 1.5rem 1.25rem;
     background: var(--lp-card); border-inline-start: 2px dashed var(--lp-rose); border-radius: 4px;
   }
-  .lp-faq-addendum h4 { font-weight: 700; color: var(--lp-gold); font-size: 1rem; margin: 0 0 0.75rem; }
+  .lp-faq-addendum h3 { font-weight: 700; color: var(--lp-gold); font-size: 1rem; margin: 0 0 0.75rem; }
   .lp-faq-addendum > p { font-size: 0.92rem; margin-bottom: 0.75rem; }
   .lp-faq-contacts { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .lp-faq-contacts li {

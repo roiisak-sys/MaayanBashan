@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEntry } from 'astro:content';
+
+const settings = await getEntry('settings', 'settings');
+const phone = settings?.data.phone ?? '0505585177';
+const email = settings?.data.email ?? 'maayan.inst@gmail.com';
+
+// The date this statement was last reviewed. Regulation 35 requires a date on
+// the statement, so it is kept here as a real value and updated by hand when
+// the statement actually changes - never auto-generated from the build date,
+// which would claim a review that did not happen.
+const lastReviewed = new Date('2026-12-25');
+const reviewedLabel = lastReviewed.toLocaleDateString('he-IL', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+<BaseLayout
+  title="הצהרת נגישות"
+  description="הצהרת הנגישות של אתר מעיין בשן - רמת הנגישות באתר, ההתאמות שבוצעו, מגבלות ידועות ודרכי פנייה לרכזת הנגישות."
+  keywords="הצהרת נגישות, נגישות אתר, תקן 5568, מעיין בשן"
+  bgVariant="light"
+>
+  <section class="legal reveal">
+    <span class="eyebrow">נגישות</span>
+    <h1>הצהרת נגישות</h1>
+    <p class="legal-updated">עודכנה לאחרונה: {reviewedLabel}</p>
+
+    <p>
+      אני רואה בנגישות האתר חלק מהשירות עצמו, ולא תוספת. האתר נבנה כך שיהיה
+      שמיש עבור כמה שיותר אנשים, לרבות אנשים עם מוגבלות, ואני ממשיכה לשפר
+      אותו לאורך זמן.
+    </p>
+
+    <h2>רמת הנגישות באתר</h2>
+    <p>
+      האתר נבנה בהתאם להנחיות תקן ישראלי ת"י 5568, המבוסס על הנחיות
+      <span dir="ltr">WCAG 2.0</span> ברמה <span dir="ltr">AA</span>, ובהתאם
+      לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות),
+      התשע"ג-2013.
+    </p>
+
+    <h2>ההתאמות שבוצעו באתר</h2>
+    <ul>
+      <li>מבנה סמנטי תקין: כותרות בהיררכיה הגיונית, אזורי ניווט, תוכן ראשי וכותרת תחתונה מסומנים.</li>
+      <li>ניווט מלא באמצעות מקלדת, כולל סימון ברור של הפריט שבמוקד וקישור דילוג ישירות לתוכן.</li>
+      <li>טקסט חלופי לתמונות הנושאות מידע, ותמונות קישוט מסומנות ככאלה כדי שלא יקראו לשווא.</li>
+      <li>ניגודיות צבעים נבדקת מול דרישות התקן.</li>
+      <li>האתר מותאם לקריאה מימין לשמאל ולשימוש בטלפון, בטאבלט ובמחשב.</li>
+      <li>אנימציות ותנועה נכבות אוטומטית כאשר במערכת ההפעלה נבחרה העדפת "צמצום תנועה".</li>
+      <li>אפשר להגדיל את התצוגה בדפדפן בלי שהתוכן יישבר או ייחתך.</li>
+      <li>לטפסים באתר יש תוויות מקושרות, והודעות שגיאה מנוסחות בטקסט ולא בצבע בלבד.</li>
+    </ul>
+
+    <h2>מגבלות ידועות</h2>
+    <p>
+      למרות המאמץ, ייתכנו באתר רכיבים שאינם נגישים במלואם. אלה הידועים לי
+      כיום:
+    </p>
+    <ul>
+      <li>
+        סרטוני וידאו המוטמעים מיוטיוב מוצגים בנגן של צד שלישי, שרמת הנגישות
+        שלו אינה בשליטתי. לחלק מהסרטונים אין כתוביות.
+      </li>
+      <li>
+        עמוד התשלום מופעל על ידי ספק סליקה חיצוני, ורמת הנגישות בו היא
+        באחריותו.
+      </li>
+      <li>
+        תכנים שהועלו בעבר, כגון צילומי מסך של כתבות, עשויים שלא לכלול תיאור
+        טקסטואלי מלא.
+      </li>
+    </ul>
+    <p>
+      אם נתקלתם בקושי באחד מאלה, אשמח שתפנו אליי ואדאג להעביר את המידע
+      בדרך חלופית ונגישה.
+    </p>
+
+    <h2>פנייה בנושא נגישות</h2>
+    <p>
+      אם מצאתם באתר תקלת נגישות, או שאתם זקוקים להתאמה כדי להשתמש בשירות,
+      אשמח לשמוע. אני משתדלת להשיב לכל פנייה בתוך מספר ימי עסקים.
+    </p>
+    <ul class="legal-contact">
+      <li>רכזת הנגישות: מעיין בשן</li>
+      <li>טלפון: <a href={`tel:${phone}`} dir="ltr">{phone}</a></li>
+      <li>דוא"ל: <a href={`mailto:${email}`} dir="ltr">{email}</a></li>
+    </ul>
+    <p>
+      בפנייה יעזור מאוד אם תפרטו את כתובת העמוד, את מהות הבעיה, ואת סוג
+      הדפדפן או הטכנולוגיה המסייעת שבה השתמשתם.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3.5rem 1.75rem 4.5rem;
+    line-height: 1.75;
+  }
+  .legal h1 { margin: 0.4rem 0 0.3rem; }
+  .legal h2 {
+    margin: 2.4rem 0 0.7rem;
+    font-size: 1.35rem;
+    color: var(--gold-soft);
+  }
+  .legal p { margin: 0 0 1rem; }
+  .legal ul { margin: 0 0 1.2rem; padding-inline-start: 1.3rem; }
+  .legal li { margin-bottom: 0.5rem; }
+  .legal a { color: var(--gold); }
+  .legal-updated {
+    font-size: 0.92rem;
+    color: var(--ink-dim);
+    margin-bottom: 2rem !important;
+  }
+  .legal-contact { list-style: none; padding-inline-start: 0; }
+</style>
