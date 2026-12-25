@@ -134,7 +134,13 @@ const CONSENT_VERSION = 1;
       if (first) first.focus();
     });
 
-    if (!read()) show();
+    if (!read()) {
+      // Visitors from before the pixel was gated still carry the _fbp cookie
+      // it set without being asked. Nothing reads it now, but it should not
+      // sit there either, so it goes as soon as we find no recorded choice.
+      dropPixelCookies();
+      show();
+    }
   })();
 </script>
 
