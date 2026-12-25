@@ -71,7 +71,18 @@ const CONSENT_VERSION = 1;
       banner.hidden = true;
     }
 
+    function dropPixelCookies() {
+      // _fbp / _fbc are first-party cookies the pixel sets on this domain.
+      ['_fbp', '_fbc'].forEach(function (name) {
+        var base = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+        document.cookie = base;
+        document.cookie = base + '; domain=' + location.hostname;
+        document.cookie = base + '; domain=.' + location.hostname.replace(/^www\./, '');
+      });
+    }
+
     function choose(choice) {
+      var hadPixel = !!window.fbq;
       try {
         localStorage.setItem(
           STORAGE_KEY,
@@ -80,9 +91,27 @@ const CONSENT_VERSION = 1;
       } catch (e) {
         /* private mode: the choice holds for this page view only */
       }
-      if (choice === 'granted' && typeof window.mbLoadPixel === 'function') {
-        window.mbLoadPixel();
+
+      if (choice === 'granted') {
+        if (typeof window.mbLoadPixel === 'function') window.mbLoadPixel();
+        if (hadPixel && window.fbq) window.fbq('consent', 'grant');
+        if (typeof window.mbRememberAdIds === 'function') window.mbRememberAdIds();
+        hide();
+        return;
       }
+
+      // Withdrawing has to take effect now, not on the next page view.
+      if (typeof window.mbForgetAdIds === 'function') window.mbForgetAdIds();
+      if (hadPixel && window.fbq) {
+        try { window.fbq('consent', 'revoke'); } catch (e) {}
+        dropPixelCookies();
+        hide();
+        // The pixel is already in the page and cannot be unloaded; a reload
+        // rebuilds the page without it, since the stored choice is now denied.
+        location.reload();
+        return;
+      }
+      dropPixelCookies();
       hide();
     }
 

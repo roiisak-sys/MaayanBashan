@@ -13,12 +13,33 @@
   // With no tags at all, the referrer decides, marked as organic.
   (function () {
     var KEY = 'mb_attr', MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+    var CONSENT_KEY = 'mb-cookie-consent', CONSENT_VERSION = 1;
+    // fbclid and ad_id identify a person's ad click, so they are only kept
+    // when the visitor accepted measurement cookies. The campaign names and
+    // the source label are not identifiers and are kept either way, which is
+    // what keeps lead reporting usable for visitors who decline.
+    var AD_IDS = ['fbclid', 'ad_id'];
+    function adIdsAllowed() {
+      try {
+        var c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+        return !!(c && c.v === CONSENT_VERSION && c.choice === 'granted');
+      } catch (e) { return false; }
+    }
     var p = new URLSearchParams(window.location.search);
     var fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ad_id'];
     var tagged = {};
     fields.forEach(function (k) { if (p.get(k)) tagged[k] = p.get(k); });
     if (p.get('fbclid')) tagged.fbclid = p.get('fbclid');
+    // The source label survives even when the click id does not, so a visitor
+    // who declines still reports as facebook / paid rather than as organic.
     if (!tagged.utm_source && p.get('fbclid')) { tagged.utm_source = 'facebook'; tagged.utm_medium = 'paid'; }
+    function strip(utm) {
+      if (!utm || adIdsAllowed()) return utm;
+      var out = {};
+      Object.keys(utm).forEach(function (k) { if (AD_IDS.indexOf(k) === -1) out[k] = utm[k]; });
+      return out;
+    }
+
     function referrerSource() {
       var r = '';
       try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
@@ -33,16 +54,39 @@
     try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (stored && Date.now() - (stored.at || 0) > MAX_AGE) stored = null;
     try {
-      if (tagged.utm_source) localStorage.setItem(KEY, JSON.stringify({ utm: tagged, at: Date.now() }));
+      if (tagged.utm_source) localStorage.setItem(KEY, JSON.stringify({ utm: strip(tagged), at: Date.now() }));
       else if (!stored) localStorage.setItem(KEY, JSON.stringify({ utm: { utm_source: referrerSource(), utm_medium: 'organic' }, at: Date.now() }));
     } catch (e) {}
     window.mbAttribution = function () {
-      if (tagged.utm_source) return tagged;
+      if (tagged.utm_source) return strip(tagged);
       try {
         var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-        if (s && s.utm) return s.utm;
+        if (s && s.utm) return strip(s.utm);
       } catch (e) {}
       return { utm_source: referrerSource(), utm_medium: 'organic' };
+    };
+
+    // Called by the consent banner when measurement is accepted, so a click id
+    // that arrived before the choice was made is not lost for this visit.
+    window.mbRememberAdIds = function () {
+      if (!tagged.utm_source || !adIdsAllowed()) return;
+      try { localStorage.setItem(KEY, JSON.stringify({ utm: tagged, at: Date.now() })); } catch (e) {}
+    };
+
+    // Called by the consent banner when measurement is declined or withdrawn,
+    // so a click id captured under an earlier "accept" does not linger.
+    window.mbForgetAdIds = function () {
+      AD_IDS.forEach(function (k) { delete tagged[k]; });
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (s && s.utm) {
+          var had = AD_IDS.some(function (k) { return k in s.utm; });
+          if (had) {
+            AD_IDS.forEach(function (k) { delete s.utm[k]; });
+            localStorage.setItem(KEY, JSON.stringify(s));
+          }
+        }
+      } catch (e) {}
     };
   })();
 </script>

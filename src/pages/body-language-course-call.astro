@@ -75,6 +75,12 @@ const startsOn = firstSession ? `ביום ${heWeekday(firstSession)}, ${shortDat
       </div>
     </main>
 
+    <!-- This page has no footer, so without this there would be no way to
+         change the cookie choice once it has been made here. -->
+    <p class="cl-cookie-settings">
+      <button type="button" data-cookie-settings>הגדרות עוגיות</button>
+    </p>
+
     <script is:inline>
       (function () {
         var form = document.querySelector('form[name="course-call"]');
@@ -132,6 +138,14 @@ const startsOn = firstSession ? `ביום ${heWeekday(firstSession)}, ${shortDat
 </html>
 
 <style>
+  .cl-cookie-settings { text-align: center; margin: 0; padding: 0 0 1.75rem; }
+  .cl-cookie-settings button {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: 0.85rem; color: inherit; opacity: 0.6;
+    text-decoration: underline;
+  }
+  .cl-cookie-settings button:hover { opacity: 1; }
+
   /* Navy and gold, the same tokens as the full course page. */
   :root {
     --cl-bg: #0b1024;
