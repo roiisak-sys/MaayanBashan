@@ -1,0 +1,186 @@
+---
+// Cookie consent banner.
+//
+// This is opt-in, not a notice: the Meta Pixel does not load until the visitor
+// presses "accept". MetaPixel.astro only defines window.mbLoadPixel() and calls
+// it on its own when a previous "granted" choice is already stored, so the
+// decision lives in exactly one place - the STORAGE_KEY below.
+//
+// Colours are literal rather than custom properties: the two course landing
+// pages redefine the global tokens locally and would otherwise repaint this.
+const STORAGE_KEY = 'mb-cookie-consent';
+const CONSENT_VERSION = 1;
+---
+
+<div
+  class="cookie-banner"
+  id="cookie-banner"
+  role="dialog"
+  aria-labelledby="cookie-banner-title"
+  aria-describedby="cookie-banner-text"
+  hidden
+>
+  <div class="cookie-banner-inner">
+    <div class="cookie-banner-copy">
+      <h2 id="cookie-banner-title">עוגיות באתר</h2>
+      <p id="cookie-banner-text">
+        האתר משתמש בעוגיות הדרושות לתפעולו, וכן בעוגיות של מטא למדידת ביצועי
+        פרסום. העוגיות למדידה נטענות רק אם תאשרו.
+        <a href="/privacy/">מדיניות הפרטיות</a>
+      </p>
+    </div>
+    <div class="cookie-banner-actions">
+      <button type="button" class="cookie-btn cookie-btn-ghost" data-cookie-choice="denied">
+        רק ההכרחיות
+      </button>
+      <button type="button" class="cookie-btn cookie-btn-solid" data-cookie-choice="granted">
+        מאשר/ת הכול
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ STORAGE_KEY, CONSENT_VERSION }}>
+  (function () {
+    var banner = document.getElementById('cookie-banner');
+    if (!banner) return;
+
+    function read() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        // A bumped version re-asks, so a change to what we collect is not
+        // covered by consent given for the previous policy.
+        return parsed && parsed.v === CONSENT_VERSION ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function show() {
+      banner.hidden = false;
+      // Next frame, so the transition runs instead of being skipped.
+      requestAnimationFrame(function () {
+        banner.classList.add('is-open');
+      });
+    }
+
+    function hide() {
+      banner.classList.remove('is-open');
+      banner.hidden = true;
+    }
+
+    function choose(choice) {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ v: CONSENT_VERSION, choice: choice, ts: new Date().toISOString() })
+        );
+      } catch (e) {
+        /* private mode: the choice holds for this page view only */
+      }
+      if (choice === 'granted' && typeof window.mbLoadPixel === 'function') {
+        window.mbLoadPixel();
+      }
+      hide();
+    }
+
+    banner.querySelectorAll('[data-cookie-choice]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        choose(btn.getAttribute('data-cookie-choice'));
+      });
+    });
+
+    // "Cookie settings" in the footer reopens the banner so a choice can be
+    // changed at any time, which is the part that makes consent withdrawable.
+    // Delegated from the document on purpose: this script sits above the
+    // footer, so the button does not exist yet when it runs.
+    document.addEventListener('click', function (event) {
+      var trigger = event.target.closest && event.target.closest('[data-cookie-settings]');
+      if (!trigger) return;
+      event.preventDefault();
+      show();
+      var first = banner.querySelector('[data-cookie-choice]');
+      if (first) first.focus();
+    });
+
+    if (!read()) show();
+  })();
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 300; /* above the floating WhatsApp button (200) */
+    background: #0a0e1c;
+    border-top: 1px solid rgba(201, 160, 92, 0.45);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+    transform: translateY(100%);
+    transition: transform 0.25s ease-out;
+  }
+  .cookie-banner.is-open { transform: translateY(0); }
+
+  .cookie-banner-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.15rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .cookie-banner-copy { flex: 1 1 22rem; min-width: 0; }
+  .cookie-banner h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    color: #f3efe3;
+  }
+  .cookie-banner p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(243, 239, 227, 0.78);
+  }
+  .cookie-banner a { color: #c9a05c; }
+
+  .cookie-banner-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+  }
+  .cookie-btn {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 0.6rem 1.35rem;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cookie-btn-solid {
+    background: #c9a05c;
+    color: #0b1024;
+    border: 1.5px solid #c9a05c;
+  }
+  .cookie-btn-solid:hover { background: #e6cd94; border-color: #e6cd94; }
+  .cookie-btn-ghost {
+    background: transparent;
+    color: #f3efe3;
+    border: 1.5px solid rgba(243, 239, 227, 0.4);
+  }
+  .cookie-btn-ghost:hover { border-color: #f3efe3; }
+
+  @media (max-width: 620px) {
+    .cookie-banner-inner { padding: 1rem 1.15rem; gap: 0.9rem; }
+    .cookie-banner-actions { width: 100%; }
+    .cookie-btn { flex: 1; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-banner { transition: none; }
+  }
+</style>

@@ -10,6 +10,7 @@
 // astro.config.mjs.
 import { getEntry } from 'astro:content';
 import MetaPixel from '../components/MetaPixel.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import Attribution from '../components/Attribution.astro';
 import { sortSessions, shortDate, heWeekday } from '../lib/cycle';
 import '../styles/global.css';
@@ -37,6 +38,7 @@ const startsOn = firstSession ? `ביום ${heWeekday(firstSession)}, ${shortDat
     <MetaPixel />
   </head>
   <body>
+    <CookieConsent />
     <Attribution />
     <main class="cl-page">
       <div class="cl-text">

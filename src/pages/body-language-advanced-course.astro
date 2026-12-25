@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import Footer from '../components/Footer.astro';
 import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
 import MetaPixel from '../components/MetaPixel.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import Attribution from '../components/Attribution.astro';
 import { fetchCohort } from '../lib/cohort';
 import { sortSessions, shortDate, shortDateWithYear, isoDate, cycleLabel, heWeekday, weekdayLabel } from '../lib/cycle';
@@ -188,6 +189,7 @@ const faqs = [
   <body>
     <Fragment set:html={`<!-- cohort dates: ${dateSource} -->`} />
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+    <CookieConsent />
     <Attribution />
     <nav class="ac-nav">
       <a href="/" class="ac-logo"><img src="/images/logo-white.png" alt="מעיין בשן - לוגו" /></a>

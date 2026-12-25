@@ -3,6 +3,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
 import MetaPixel from '../components/MetaPixel.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -167,6 +168,7 @@ import Attribution from '../components/Attribution.astro';
   </head>
   <body data-theme={bgVariant}>
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+    <CookieConsent />
     <Nav />
     <main id="main">
       <slot />

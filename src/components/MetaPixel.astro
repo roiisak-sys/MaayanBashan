@@ -2,14 +2,35 @@
 // Meta Pixel (Maayan bashan Pixel, 841170465970557). Belongs in the <head> of
 // every page. Fires PageView here; the Lead event is fired by each
 // registration form when it submits, so ad campaigns can optimise for it.
+//
+// Since the cookie banner went in, the pixel is opt-in: nothing is loaded and
+// no request reaches Meta until the visitor presses "accept". This file only
+// defines window.mbLoadPixel() and calls it when a previous "granted" choice is
+// already stored; CookieConsent.astro calls it when the choice is made. The
+// forms guard their Lead calls with `if (window.fbq)`, so without consent they
+// quietly do nothing.
+//
+// The <noscript> pixel that used to be here was removed deliberately: it fires
+// before any choice can be made and cannot be made conditional.
 const PIXEL_ID = '841170465970557';
+const STORAGE_KEY = 'mb-cookie-consent';
+const CONSENT_VERSION = 1;
 ---
 
-<script is:inline define:vars={{ PIXEL_ID }}>
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', PIXEL_ID);
-  fbq('track', 'PageView');
+<script is:inline define:vars={{ PIXEL_ID, STORAGE_KEY, CONSENT_VERSION }}>
+  window.mbLoadPixel = function () {
+    if (window.fbq) return; // already loaded
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', PIXEL_ID);
+    fbq('track', 'PageView');
+  };
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (stored && stored.v === CONSENT_VERSION && stored.choice === 'granted') {
+      window.mbLoadPixel();
+    }
+  } catch (e) {
+    /* no storage access: stay off until the visitor accepts */
+  }
 </script>
-<noscript>
-  <img height="1" width="1" style="display:none" src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`} alt="" />
-</noscript>

@@ -16,6 +16,7 @@ import SocialIcons from './SocialIcons.astro';
     <a href="/contact/">צור קשר</a>
     <a href="/accessibility/">הצהרת נגישות</a>
     <a href="/privacy/">מדיניות פרטיות</a>
+    <button type="button" class="footer-cookie-btn" data-cookie-settings>הגדרות עוגיות</button>
   </nav>
   <p>© {new Date().getFullYear()} מעיין בשן. כל הזכויות שמורות.</p>
   <div class="socials">
@@ -45,6 +46,13 @@ import SocialIcons from './SocialIcons.astro';
     font-size: 0.92rem; text-decoration: none;
   }
   .footer-nav a:hover { opacity: 1; color: #c9a05c; text-decoration: underline; }
+  /* Looks like the links beside it, but it is a button: it opens the
+     consent banner rather than going anywhere. */
+  .footer-cookie-btn {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; color: #f3efe3; opacity: 0.8; font-size: 0.92rem;
+  }
+  .footer-cookie-btn:hover { opacity: 1; color: #c9a05c; text-decoration: underline; }
   .socials {
     margin-top: 0.85rem;
     color: #c9a05c;
