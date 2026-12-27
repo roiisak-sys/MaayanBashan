@@ -39,6 +39,10 @@ const whatsappHref = settings?.data.whatsapp
         <label>מייל<input type="email" name="email" required /></label>
         <label>הודעה<textarea name="message" rows="4" required></textarea></label>
         <button type="submit" class="btn btn-teal">שליחה ←</button>
+        <p class="form-privacy">
+          הפרטים שתשלחו ישמשו ליצירת קשר איתכם בלבד.
+          <a href="/privacy/">מדיניות הפרטיות</a>
+        </p>
       </form>
       <p class="form-success" hidden>תודה! ההודעה נשלחה בהצלחה, נחזור אליכם בהקדם.</p>
       <p class="form-error" hidden>משהו השתבש. נסו שוב או צרו קשר ישירות בטלפון/במייל.</p>
@@ -76,6 +80,22 @@ const whatsappHref = settings?.data.whatsapp
     transition: border-color 0.15s ease;
   }
   input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  /* A border-colour change alone is a thin focus indicator. Keyboard users get
+     a real ring; it is :focus-visible, so it does not appear on mouse clicks.
+     This has to out-specify the `input:focus { outline: none }` above. */
+  input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--gold-soft);
+    outline-offset: 2px;
+  }
+  .form-privacy {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--ink-dim);
+    font-weight: 400;
+  }
+  .form-privacy a { color: var(--gold); text-decoration: underline; }
   .hidden-field { display: none; }
   button[type="submit"] { align-self: center; margin-top: 0.5rem; }
   .form-success, .form-error { text-align: center; font-weight: 700; margin-top: 1.25rem; }

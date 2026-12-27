@@ -75,11 +75,14 @@ const startsOn = firstSession ? `ביום ${heWeekday(firstSession)}, ${shortDat
       </div>
     </main>
 
-    <!-- This page has no footer, so without this there would be no way to
-         change the cookie choice once it has been made here. -->
-    <p class="cl-cookie-settings">
+    <!-- This page has no footer, so the links every other page carries there
+         have to live here: the two legal pages, and the way to change the
+         cookie choice once it has been made. -->
+    <nav class="cl-legal" aria-label="מידע משפטי">
+      <a href="/accessibility/">הצהרת נגישות</a>
+      <a href="/privacy/">מדיניות פרטיות</a>
       <button type="button" data-cookie-settings>הגדרות עוגיות</button>
-    </p>
+    </nav>
 
     <script is:inline>
       (function () {
@@ -138,13 +141,18 @@ const startsOn = firstSession ? `ביום ${heWeekday(firstSession)}, ${shortDat
 </html>
 
 <style>
-  .cl-cookie-settings { text-align: center; margin: 0; padding: 0 0 1.75rem; }
-  .cl-cookie-settings button {
+  .cl-legal {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 0.4rem 1.25rem; margin: 0; padding: 0 1rem 1.75rem;
+  }
+  .cl-legal a,
+  .cl-legal button {
     background: none; border: 0; padding: 0; cursor: pointer;
-    font: inherit; font-size: 0.85rem; color: inherit; opacity: 0.6;
+    font: inherit; font-size: 0.85rem; color: inherit; opacity: 0.75;
     text-decoration: underline;
   }
-  .cl-cookie-settings button:hover { opacity: 1; }
+  .cl-legal a:hover,
+  .cl-legal button:hover { opacity: 1; }
 
   /* Navy and gold, the same tokens as the full course page. */
   :root {
